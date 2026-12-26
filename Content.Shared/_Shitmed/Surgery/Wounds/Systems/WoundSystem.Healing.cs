@@ -6,7 +6,7 @@ using Content.Shared._Shitmed.Medical.Surgery.Traumas.Components;
 using Content.Shared._Shitmed.Medical.Surgery.Wounds.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
-using Content.Goobstation.Maths.FixedPoint;
+using Content.Shared.FixedPoint;
 using Content.Shared._Shitmed.Medical.Surgery.Consciousness.Systems;
 using Content.Shared._Shitmed.Medical.Surgery.Pain.Components;
 using Content.Shared._Shitmed.Medical.Surgery.Pain.Systems;
@@ -386,13 +386,15 @@ public sealed partial class WoundSystem
         return false;
     }
 
-    public bool HasDamageOfGroup(
+    public bool HasHealableDamageOfGroup(
         EntityUid woundable,
         string damageGroup)
     {
         foreach (var wound in GetWoundableWounds(woundable))
         {
-            if (wound.Comp.DamageGroup == damageGroup)
+            if (wound.Comp.DamageGroup == damageGroup
+                && CanHealWound(wound, out var floor, wound)
+                && wound.Comp.WoundSeverityPoint > floor)
                 return true;
         }
         return false;
